@@ -608,7 +608,7 @@ jobject BuildAddressList(JNIEnv *env, krb5_address **addresses) {
         if (ary == NULL) return NULL;
 
         (*env)->SetByteArrayRegion(env, ary, (jsize) 0, currAddress->length, (jbyte *)currAddress->contents);
-        jobject address = (*env)->NewObject(env, hostAddressClass, hostAddressConstructor, currAddress->length, ary);
+        jobject address = (*env)->NewObject(env, hostAddressClass, hostAddressConstructor, currAddress->addrtype, ary);
 
         (*env)->DeleteLocalRef(env, ary);
 
@@ -626,7 +626,9 @@ jobject BuildAddressList(JNIEnv *env, krb5_address **addresses) {
         p++;
     }
 
-    return address_list;
+    jobject hostAddresses = (*env)->NewObject(env, hostAddressesClass, hostAddressesConstructor, address_list);
+    (*env)->DeleteLocalRef(env, address_list);
+    return hostAddresses;
 }
 
 static void printiferr (errcode_t err, const char *format, ...)
